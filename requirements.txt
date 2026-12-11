@@ -1,0 +1,5 @@
+anthropic>=2.20,<3
+openai>=3.66,<4
+tavily-python>=0.8.5
+python-dotenv>=1.2
+requests>=2.32
