@@ -1,10 +1,28 @@
 # Content_Generator
 
-A research → write → edit agent for long-form and social content. It runs on
-**Claude Haiku 5.5** or **GPT-6 Luna**, or both side by side, and works for any
-brand (or none) as well as the built-in Al Nafi Group profile.
+**A research → write → edit agent for blogs, articles and social content.**
+
+Give it a topic and it researches the web, drafts the piece, then runs a
+senior-editor pass over it. It runs on **Claude Haiku 5.5**, **GPT-6 Luna**, or
+both side by side, and works for any brand as well as the built-in Al Nafi
+Group profile.
+
+`Python` `Claude` `OpenAI` `Tavily` `SQLite`
+
+## What you get
+
+- **Three-stage pipeline** that produces a researched, edited draft instead of
+  a single raw completion.
+- **Two models, one brief.** Compare Claude and GPT on identical research.
+- **Any brand.** Bring your own name, website and voice, or use the Al Nafi profile.
+- **Seven content types**, from blog posts to landing page copy.
+- **Full run history** with model, token counts and estimated cost.
 
 ## How it works
+
+```
+Topic ──► Research ──► Write ──► Edit ──► outputs/*.md + history DB
+```
 
 1. **Research.** The model runs its own tool loop: web search (Tavily),
    Wikipedia, full-page reading and today's date. It then writes a structured
@@ -15,22 +33,26 @@ brand (or none) as well as the built-in Al Nafi Group profile.
 
 Social captions skip research and go straight to platform-native posts.
 
-Every run is saved to `outputs/` and to `content_history.db`, with the model,
-token counts and estimated cost.
-
-## Setup
+## Quick start
 
 ```bash
+git clone https://github.com/Cognitive-Hamza/Content_Generator.git
+cd Content_Generator
+
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+
 cp .env.example .env    # add your keys
+python main.py
 ```
 
 | Key | Needed for |
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude Haiku 5.5 (or run `ant auth login` instead) |
 | `OPENAI_API_KEY` | GPT-6 Luna |
-| `TAVILY_API_KEY` | Web search in the research stage (optional) |
+| `TAVILY_API_KEY` | Web search in the research stage (optional; Wikipedia and page fetching work without it) |
+
+You only need the key for the model you plan to use.
 
 ## Usage
 
@@ -42,7 +64,14 @@ python main.py --history                    # recent generations
 python main.py --get 12                     # print a saved generation
 ```
 
-**Models**
+| Flag | Values | Purpose |
+|---|---|---|
+| `--model` | `claude`, `gpt`, `both` | Which model writes the content |
+| `--brand` | `general`, `alnafi` | Which brand profile to use |
+| `--history` | | List recent generations |
+| `--get ID` | | Print a saved generation |
+
+### Models
 
 | Option | Model ID | Price per 1M tokens (in / out) |
 |---|---|---|
@@ -53,24 +82,40 @@ python main.py --get 12                     # print a saved generation
 comparison is about the writing. To move to a newer model later, set
 `CLAUDE_MODEL` or `OPENAI_MODEL` in `.env`.
 
-**Brand profiles**
+### Brand profiles
 
-- **General / your own brand.** You enter a brand name, website, voice notes and
-  an optional page to promote. Adds Email Newsletter and Landing Page Copy.
-- **Al Nafi Group.** The original brand rules and the full catalogue of 120+
-  promotable pages across five sites.
+| Profile | What it does |
+|---|---|
+| **General / your own brand** | You enter a brand name, website, voice notes and an optional page to promote. Adds Email Newsletter and Landing Page Copy. |
+| **Al Nafi Group** | The original brand rules and the full catalogue of 120+ promotable pages across five sites. |
 
-**Content types:** Blog Post, Article, Pillar Page, LinkedIn Article, Social
-Media Captions (LinkedIn, Instagram, X, Facebook; Threads in General), and in
-the General profile, Email Newsletter and Landing Page Copy.
+### Content types
+
+| Type | Notes |
+|---|---|
+| Blog Post | |
+| Article | |
+| Pillar Page | |
+| LinkedIn Article | |
+| Social Media Captions | LinkedIn, Instagram, X, Facebook (Threads in General). No research stage. |
+| Email Newsletter | General profile only |
+| Landing Page Copy | General profile only |
+
+## Output
+
+Every run is saved in two places:
+
+- `outputs/` holds the finished piece as Markdown.
+- `content_history.db` is a SQLite log of each run with the model, token
+  counts and estimated cost. Browse it with `--history` and `--get`.
 
 ## Project layout
 
 ```
-main.py           CLI and pipeline
-llm.py            Claude + GPT clients, the tool loop, usage and cost
-tools.py          research tools (plain functions + JSON Schema)
-brands/general.py brand-neutral prompts
-brands/alnafi.py  Al Nafi prompts and page catalogue
-db.py             SQLite history
+main.py            CLI and pipeline
+llm.py             Claude + GPT clients, the tool loop, usage and cost
+tools.py           research tools (plain functions + JSON Schema)
+brands/general.py  brand-neutral prompts
+brands/alnafi.py   Al Nafi prompts and page catalogue
+db.py              SQLite history
 ```
