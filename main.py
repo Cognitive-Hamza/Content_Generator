@@ -1,7 +1,7 @@
 """Content Generation Agent v5.
 
 Research -> write -> edit, with Claude Haiku 5.5 or GPT-6 Luna (or both,
-side by side), for the Al Nafi Group or any other brand.
+side by side), for any brand or for no brand at all.
 
     python main.py                         interactive
     python main.py --model gpt             skip the model menu
@@ -115,20 +115,8 @@ def show_generation(row_id: int):
 #  INPUT COLLECTION
 # ══════════════════════════════════════════════════════════════════════════════
 
-def choose_brand(profile) -> dict:
+def choose_brand() -> dict:
     """Return the brand fields every prompt template uses."""
-    if hasattr(profile, "PLATFORMS"):  # fixed catalogue (Al Nafi)
-        sites = {k: f"{name:<34} {domain}" for k, (name, domain, _, _) in profile.PLATFORMS.items()}
-        plat_name, plat_domain, pages, page_default = profile.PLATFORMS[pick_key("Platform", sites, "1")]
-
-        print(f"\n  Page to promote  [{plat_name}]:")
-        for k, (name, url, _) in pages.items():
-            print(f"    {k:>2}.  {name:<45} {url}")
-        pk = ask("Choose", page_default)
-        name, url, desc = pages.get(pk, pages[page_default])
-        return {"plat_name": plat_name, "plat_domain": plat_domain, "voice": "",
-                "promo": f"{name} ({plat_name}): {url}\n    {desc}"}
-
     print("\n  Brand details (press Enter to skip any):")
     plat_name = ask("Brand / author name", "Independent")
     plat_domain = ask("Website", "none")
@@ -183,7 +171,7 @@ def collect(profile) -> dict | None:
     else:
         job["tone"] = pick("Tone", TONES, "1")
 
-    job.update(choose_brand(profile))
+    job.update(choose_brand())
     return job
 
 
@@ -198,9 +186,6 @@ def research(client, profile, job) -> str:
         f"{job['audience']}. Topic: {job['topic']}. "
         f"The content is for {job['plat_name']} ({job['plat_domain']})."
     )
-    if profile.KEY == "alnafi":
-        query += (f" All solution/learning links must point to {job['plat_domain']}. "
-                  "Do NOT reference any competing platforms.")
     return client.run_agent(profile.RESEARCH_SYSTEM, query, RESEARCH_TOOLS,
                             effort=EFFORT["research"])
 
@@ -359,6 +344,8 @@ def main():
 
     if args.brand:
         profile = BY_KEY[args.brand]
+    elif len(PROFILES) == 1:
+        profile = next(iter(PROFILES.values()))
     else:
         profile = PROFILES[pick_key("Brand profile", {k: p.NAME for k, p in PROFILES.items()}, "1")]
 

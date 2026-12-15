@@ -4,8 +4,7 @@
 
 Give it a topic and it researches the web, drafts the piece, then runs a
 senior-editor pass over it. It runs on **Claude Haiku 5.5**, **GPT-6 Luna**, or
-both side by side, and works for any brand as well as the built-in Al Nafi
-Group profile.
+both side by side, and works for any brand, or for no brand at all.
 
 `Python` `Claude` `OpenAI` `Tavily` `SQLite`
 
@@ -14,7 +13,7 @@ Group profile.
 - **Three-stage pipeline** that produces a researched, edited draft instead of
   a single raw completion.
 - **Two models, one brief.** Compare Claude and GPT on identical research.
-- **Any brand.** Bring your own name, website and voice, or use the Al Nafi profile.
+- **Any brand.** Bring your own name, website, voice and an optional page to promote.
 - **Seven content types**, from blog posts to landing page copy.
 - **Full run history** with model, token counts and estimated cost.
 
@@ -59,7 +58,7 @@ You only need the key for the model you plan to use.
 ```bash
 python main.py                              # interactive menus
 python main.py --model gpt                  # skip the model menu
-python main.py --model both --brand general # compare both models
+python main.py --model both               # compare both models
 python main.py --history                    # recent generations
 python main.py --get 12                     # print a saved generation
 ```
@@ -67,7 +66,7 @@ python main.py --get 12                     # print a saved generation
 | Flag | Values | Purpose |
 |---|---|---|
 | `--model` | `claude`, `gpt`, `both` | Which model writes the content |
-| `--brand` | `general`, `alnafi` | Which brand profile to use |
+| `--brand` | `general` | Which brand profile to use (only needed once you add your own) |
 | `--history` | | List recent generations |
 | `--get ID` | | Print a saved generation |
 
@@ -84,10 +83,14 @@ comparison is about the writing. To move to a newer model later, set
 
 ### Brand profiles
 
-| Profile | What it does |
-|---|---|
-| **General / your own brand** | You enter a brand name, website, voice notes and an optional page to promote. Adds Email Newsletter and Landing Page Copy. |
-| **Al Nafi Group** | The original brand rules and the full catalogue of 120+ promotable pages across five sites. |
+At run time you enter a brand name, website, voice notes and an optional page
+to promote; press Enter to skip any of them. With no page given, the piece ends
+with practical next steps and promotes nothing.
+
+To give a brand its own fixed rules (banned phrases, approved CTAs, house
+style), copy `brands/general.py`, change `KEY` and `NAME`, edit the prompts,
+and register it in `brands/__init__.py`. A menu appears once there is more than
+one profile.
 
 ### Content types
 
@@ -97,16 +100,16 @@ comparison is about the writing. To move to a newer model later, set
 | Article | |
 | Pillar Page | |
 | LinkedIn Article | |
-| Social Media Captions | LinkedIn, Instagram, X, Facebook (Threads in General). No research stage. |
-| Email Newsletter | General profile only |
-| Landing Page Copy | General profile only |
+| Social Media Captions | LinkedIn, Instagram, X, Facebook, Threads. No research stage. |
+| Email Newsletter | |
+| Landing Page Copy | |
 
 ## Output
 
 Every run is saved in two places:
 
 - `outputs/` holds the finished piece as Markdown.
-- `content_history.db` is a SQLite log of each run with the model, token
+- `content_history.db` (created on first run, gitignored) is a SQLite log of each run with the model, token
   counts and estimated cost. Browse it with `--history` and `--get`.
 
 ## Project layout
@@ -115,7 +118,6 @@ Every run is saved in two places:
 main.py            CLI and pipeline
 llm.py             Claude + GPT clients, the tool loop, usage and cost
 tools.py           research tools (plain functions + JSON Schema)
-brands/general.py  brand-neutral prompts
-brands/alnafi.py   Al Nafi prompts and page catalogue
+brands/general.py  brand-neutral prompts (copy it to add your own profile)
 db.py              SQLite history
 ```
